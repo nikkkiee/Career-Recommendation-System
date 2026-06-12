@@ -1,0 +1,37 @@
+[
+  {
+    "title": "Software Engineer",
+    "field": "tech",
+    "skills": ["python", "algorithms"],
+    "type": "job",
+    "description": "Build software applications and systems"
+  },
+  {
+    "title": "AI Engineer",
+    "field": "tech",
+    "skills": ["machine learning", "python"],
+    "type": "job",
+    "description": "Develop AI and ML models"
+  },
+  {
+    "title": "UX Designer",
+    "field": "design",
+    "skills": ["figma", "design"],
+    "type": "job",
+    "description": "Design user interfaces and experiences"
+  },
+  {
+    "title": "Content Creator",
+    "field": "marketing",
+    "skills": ["creativity", "video editing"],
+    "type": "creative",
+    "description": "Create content for social media platforms"
+  },
+  {
+    "title": "Startup Founder",
+    "field": "business",
+    "skills": ["leadership", "strategy"],
+    "type": "nonlinear",
+    "description": "Build and scale a startup"
+  }
+]

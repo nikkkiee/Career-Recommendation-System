@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CareerAI – Your Personalized Career Guide</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    /* ─── RESET & BASE ─────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0b0f1a;
+      --surface:   #111827;
+      --surface2:  #1a2236;
+      --border:    rgba(255,255,255,0.07);
+      --accent:    #00e5ff;
+      --accent2:   #7c5cfc;
+      --accent3:   #ff6b6b;
+      --gold:      #fbbf24;
+      --text:      #e8edf5;
+      --muted:     #6b7a99;
+      --radius:    16px;
+      --radius-sm: 10px;
+      --glow:      0 0 40px rgba(0,229,255,0.18);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── ANIMATED BG MESH ─────────────────────────────────── */
+    .bg-mesh {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 50% at 20% 20%, rgba(124,92,252,0.18) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(0,229,255,0.14) 0%, transparent 70%),
+        radial-gradient(ellipse 40% 60% at 60% 10%, rgba(255,107,107,0.08) 0%, transparent 70%);
+      animation: meshMove 12s ease-in-out infinite alternate;
+    }
+    @keyframes meshMove {
+      from { transform: scale(1) rotate(0deg); }
+      to   { transform: scale(1.08) rotate(2deg); }
+    }
+
+    /* ─── NOISE TEXTURE OVERLAY ────────────────────────────── */
+    .noise {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ─── LAYOUT ───────────────────────────────────────────── */
+    .container { position: relative; z-index: 2; max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    /* ─── NAVBAR ───────────────────────────────────────────── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(20px);
+      background: rgba(11,15,26,0.85);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 0;
+    }
+    .nav-inner {
+      max-width: 1100px; margin: 0 auto; padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo {
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.4rem;
+      color: var(--text); text-decoration: none; display: flex; align-items: center; gap: 10px;
+    }
+    .logo-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.3)} }
+
+    .nav-badge {
+      font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em;
+      background: rgba(0,229,255,0.1); border: 1px solid rgba(0,229,255,0.25);
+      color: var(--accent); border-radius: 20px; padding: 4px 12px;
+    }
+
+    /* ─── HERO ─────────────────────────────────────────────── */
+    .hero {
+      padding: 90px 0 60px;
+      text-align: center;
+    }
+    .hero-tag {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(124,92,252,0.12); border: 1px solid rgba(124,92,252,0.3);
+      border-radius: 50px; padding: 8px 20px; margin-bottom: 32px;
+      font-size: 0.82rem; font-weight: 500; color: #a78bfa; letter-spacing: 0.05em;
+      animation: fadeSlideDown 0.6s ease both;
+    }
+    .hero-tag::before { content: '✦'; font-size: 0.7rem; }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: clamp(2.4rem, 6vw, 4.2rem); line-height: 1.1;
+      animation: fadeSlideDown 0.7s 0.1s ease both;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      margin: 20px auto 0; max-width: 580px; font-size: 1.1rem;
+      color: var(--muted); line-height: 1.7;
+      animation: fadeSlideDown 0.7s 0.2s ease both;
+    }
+
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── STEP PROGRESS BAR ────────────────────────────────── */
+    .steps-bar {
+      display: flex; align-items: center; gap: 0; justify-content: center;
+      margin: 48px 0 40px; flex-wrap: wrap; gap: 0;
+    }
+    .step-item {
+      display: flex; align-items: center; gap: 0;
+    }
+    .step-circle {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem;
+      color: var(--muted); background: var(--surface); position: relative;
+      transition: all 0.4s ease;
+    }
+    .step-label {
+      font-size: 0.72rem; font-weight: 500; color: var(--muted);
+      position: absolute; bottom: -22px; white-space: nowrap;
+      left: 50%; transform: translateX(-50%);
+      transition: color 0.4s;
+    }
+    .step-line {
+      width: 60px; height: 2px;
+      background: var(--border); transition: background 0.4s;
+    }
+    .step-item.active .step-circle {
+      border-color: var(--accent); color: var(--accent);
+      background: rgba(0,229,255,0.08);
+      box-shadow: 0 0 18px rgba(0,229,255,0.25);
+    }
+    .step-item.active .step-label { color: var(--accent); }
+    .step-item.done .step-circle {
+      border-color: var(--accent2); background: var(--accent2); color: #fff;
+    }
+    .step-item.done .step-label { color: var(--accent2); }
+    .step-item.done + .step-item .step-line,
+    .step-line.done { background: var(--accent2); }
+
+    /* ─── FORM WRAPPER ─────────────────────────────────────── */
+    .form-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px;
+      margin-bottom: 32px;
+      box-shadow: 0 8px 48px rgba(0,0,0,0.4);
+      animation: fadeIn 0.5s ease;
+    }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+
+    .step-page { display: none; }
+    .step-page.active { display: block; }
+
+    .section-title {
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+    .section-sub {
+      color: var(--muted); font-size: 0.92rem; margin-bottom: 28px;
+    }
+
+    /* ─── OPTION GRID (CARDS) ──────────────────────────────── */
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .option-grid.lg { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+
+    .opt-card {
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px 14px;
+      cursor: pointer;
+      transition: all 0.22s ease;
+      display: flex; flex-direction: column; align-items: center;
+      gap: 10px; text-align: center;
+      user-select: none;
+    }
+    .opt-card:hover {
+      border-color: rgba(0,229,255,0.35);
+      background: rgba(0,229,255,0.05);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+    }
+    .opt-card.selected {
+      border-color: var(--accent);
+      background: rgba(0,229,255,0.1);
+      box-shadow: 0 0 20px rgba(0,229,255,0.2);
+    }
+    .opt-card.selected .opt-icon { transform: scale(1.15); }
+    .opt-icon { font-size: 1.9rem; transition: transform 0.2s; line-height: 1; }
+    .opt-label { font-size: 0.82rem; font-weight: 500; color: var(--text); line-height: 1.3; }
+
+    /* ─── MULTI-SELECT PILLS ───────────────────────────────── */
+    .pill-grid {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px;
+    }
+    .pill {
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: 50px;
+      padding: 8px 18px;
+      font-size: 0.84rem; font-weight: 500;
+      cursor: pointer; transition: all 0.2s; user-select: none;
+      color: var(--text);
+    }
+    .pill:hover { border-color: rgba(124,92,252,0.5); color: #a78bfa; }
+    .pill.selected {
+      background: rgba(124,92,252,0.15);
+      border-color: var(--accent2);
+      color: #a78bfa;
+    }
+
+    /* ─── RANGE SLIDER ─────────────────────────────────────── */
+    .slider-wrap { margin-bottom: 8px; }
+    .slider-labels { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+    input[type=range] {
+      -webkit-appearance: none; width: 100%; height: 6px;
+      border-radius: 3px; outline: none;
+      background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--pct, 50%), var(--surface2) var(--pct, 50%), var(--surface2) 100%);
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 22px; height: 22px;
+      border-radius: 50%; background: var(--accent);
+      border: 3px solid var(--bg); cursor: pointer;
+      box-shadow: 0 0 10px rgba(0,229,255,0.4);
+    }
+    .slider-val {
+      text-align: center; font-family: 'Syne', sans-serif;
+      font-size: 1.4rem; font-weight: 700; color: var(--accent); margin-top: 10px;
+    }
+
+    /* ─── TEXT INPUT ───────────────────────────────────────── */
+    .form-input {
+      width: 100%; background: var(--surface2);
+      border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+      color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+      padding: 14px 18px; outline: none; transition: border-color 0.2s;
+      resize: vertical;
+    }
+    .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,229,255,0.1); }
+    .form-input::placeholder { color: var(--muted); }
+
+    /* ─── RADIO ROWS ───────────────────────────────────────── */
+    .radio-row {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 8px;
+    }
+    .radio-btn {
+      flex: 1; min-width: 120px; background: var(--surface2);
+      border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+      padding: 14px 12px; text-align: center; cursor: pointer;
+      font-size: 0.87rem; font-weight: 500; transition: all 0.2s; user-select: none;
+    }
+    .radio-btn:hover { border-color: rgba(251,191,36,0.4); }
+    .radio-btn.selected { background: rgba(251,191,36,0.1); border-color: var(--gold); color: var(--gold); }
+
+    /* ─── QUESTION BLOCK ───────────────────────────────────── */
+    .q-block { margin-bottom: 32px; }
+    .q-label {
+      font-weight: 600; font-size: 0.95rem; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .q-num {
+      width: 24px; height: 24px; border-radius: 6px;
+      background: rgba(0,229,255,0.12); border: 1px solid rgba(0,229,255,0.25);
+      color: var(--accent); font-size: 0.7rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; flex-shrink: 0;
+    }
+
+    /* ─── BUTTONS ──────────────────────────────────────────── */
+    .btn-row { display: flex; gap: 12px; justify-content: flex-end; margin-top: 32px; }
+    .btn {
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      border: none; border-radius: var(--radius-sm);
+      padding: 14px 32px; cursor: pointer; font-size: 0.95rem;
+      transition: all 0.22s; outline: none; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-secondary {
+      background: var(--surface2); color: var(--muted);
+      border: 1.5px solid var(--border);
+    }
+    .btn-secondary:hover { color: var(--text); border-color: var(--muted); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      color: #fff;
+      box-shadow: 0 4px 20px rgba(0,229,255,0.25);
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(0,229,255,0.35); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .btn-big {
+      padding: 18px 48px; font-size: 1.05rem; border-radius: 14px;
+      background: linear-gradient(135deg, #00e5ff 0%, #7c5cfc 60%, #ff6b6b 100%);
+      color: #fff; border: none; cursor: pointer; font-family: 'Syne', sans-serif;
+      font-weight: 800; box-shadow: 0 6px 36px rgba(0,229,255,0.3);
+      transition: all 0.3s; width: 100%;
+    }
+    .btn-big:hover { transform: translateY(-3px); box-shadow: 0 10px 40px rgba(0,229,255,0.4); }
+
+    /* ─── LOADING ──────────────────────────────────────────── */
+    #loading-screen {
+      display: none; text-align: center; padding: 60px 40px;
+    }
+    .loader {
+      width: 64px; height: 64px; margin: 0 auto 28px;
+      border: 4px solid var(--border);
+      border-top: 4px solid var(--accent);
+      border-radius: 50%;
+      animation: spin 0.9s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text {
+      font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700;
+      color: var(--text); margin-bottom: 10px;
+    }
+    .loading-sub { color: var(--muted); font-size: 0.9rem; }
+    .loading-dots::after {
+      content: ''; animation: dots 1.5s steps(4, end) infinite;
+    }
+    @keyframes dots {
+      0%{content:''} 25%{content:'.'} 50%{content:'..'} 75%{content:'...'} 100%{content:''}
+    }
+
+    /* ─── RESULTS ──────────────────────────────────────────── */
+    #results-screen { display: none; }
+
+    .results-hero {
+      text-align: center; padding: 40px 0 32px;
+    }
+    .results-hero h2 {
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 2rem;
+      margin-bottom: 8px;
+    }
+    .results-hero p { color: var(--muted); }
+
+    .career-cards { display: flex; flex-direction: column; gap: 16px; margin-top: 32px; }
+
+    .career-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      position: relative; overflow: hidden;
+      transition: all 0.25s;
+      animation: fadeIn 0.5s ease both;
+    }
+    .career-card:hover {
+      border-color: rgba(0,229,255,0.3);
+      transform: translateX(4px);
+      box-shadow: 0 6px 36px rgba(0,0,0,0.3);
+    }
+    .career-card::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+      width: 4px; border-radius: 4px 0 0 4px;
+    }
+    .career-card:nth-child(1)::before { background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .career-card:nth-child(2)::before { background: var(--accent2); box-shadow: 0 0 12px var(--accent2); }
+    .career-card:nth-child(3)::before { background: var(--gold); box-shadow: 0 0 12px var(--gold); }
+    .career-card:nth-child(4)::before { background: #34d399; box-shadow: 0 0 12px #34d399; }
+    .career-card:nth-child(5)::before { background: var(--accent3); box-shadow: 0 0 12px var(--accent3); }
+
+    .card-top { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
+    .card-icon-wrap {
+      width: 52px; height: 52px; border-radius: 14px;
+      background: var(--surface2); display: flex; align-items: center;
+      justify-content: center; font-size: 1.7rem; flex-shrink: 0;
+    }
+    .card-title-wrap { flex: 1; }
+    .card-title {
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.15rem;
+      margin-bottom: 4px;
+    }
+    .card-match {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.78rem; font-weight: 600;
+      background: rgba(0,229,255,0.1); border: 1px solid rgba(0,229,255,0.2);
+      color: var(--accent); padding: 3px 10px; border-radius: 20px;
+    }
+    .card-match::before { content: '●'; font-size: 0.5rem; }
+
+    .card-desc { color: var(--muted); font-size: 0.88rem; line-height: 1.7; margin-bottom: 16px; }
+
+    .card-skills {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+    }
+    .skill-tag {
+      font-size: 0.75rem; font-weight: 500;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 6px; padding: 4px 10px;
+    }
+
+    .card-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    }
+    .stat-box {
+      background: var(--surface2); border-radius: 10px; padding: 12px;
+      text-align: center;
+    }
+    .stat-val {
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem;
+      color: var(--text); display: block;
+    }
+    .stat-key { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+    .match-bar { margin-top: 16px; }
+    .match-bar-label {
+      display: flex; justify-content: space-between;
+      font-size: 0.75rem; color: var(--muted); margin-bottom: 6px;
+    }
+    .match-bar-track {
+      height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden;
+    }
+    .match-bar-fill {
+      height: 100%; border-radius: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      transition: width 1.2s ease;
+    }
+
+    /* ─── RANK BADGE ───────────────────────────────────────── */
+    .rank-badge {
+      position: absolute; top: 20px; right: 20px;
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.85rem;
+    }
+    .rank-1 { background: rgba(251,191,36,0.15); border: 1.5px solid var(--gold); color: var(--gold); }
+    .rank-2 { background: rgba(148,163,184,0.15); border: 1.5px solid #94a3b8; color: #94a3b8; }
+    .rank-3 { background: rgba(180,130,70,0.15); border: 1.5px solid #b4825c; color: #b4825c; }
+    .rank-4, .rank-5 { background: rgba(100,116,139,0.1); border: 1.5px solid #475569; color: #64748b; }
+
+    /* ─── RESTART BTN ──────────────────────────────────────── */
+    .restart-row { text-align: center; margin-top: 36px; padding-bottom: 60px; }
+    .btn-outline {
+      background: transparent; border: 1.5px solid var(--border);
+      color: var(--muted); font-family: 'Syne', sans-serif; font-weight: 600;
+      padding: 12px 28px; border-radius: var(--radius-sm);
+      cursor: pointer; font-size: 0.9rem; transition: all 0.2s;
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ─── FOOTER ───────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      text-align: center; padding: 24px;
+      font-size: 0.78rem; color: var(--muted);
+      position: relative; z-index: 2;
+    }
+
+    /* ─── RESPONSIVE ───────────────────────────────────────── */
+    @media (max-width: 640px) {
+      .form-wrapper { padding: 24px 18px; }
+      .option-grid { grid-template-columns: repeat(2, 1fr); }
+      .card-stats { grid-template-columns: repeat(2, 1fr); }
+      .steps-bar { gap: 4px; }
+      .step-line { width: 30px; }
+      nav .nav-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-mesh"></div>
+<div class="noise"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <div class="logo-dot"></div>
+      CareerAI
+    </a>
+    <span class="nav-badge">✦ Powered by AI</span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="container">
+  <div class="hero">
+    <div class="hero-tag">AI-Powered Career Discovery</div>
+    <h1>Find Your <span>Perfect Career</span><br>with AI Guidance</h1>
+    <p>Answer a few questions about your interests, skills, and goals — our AI will map your ideal career path in seconds.</p>
+  </div>
+
+  <!-- STEP PROGRESS -->
+  <div class="steps-bar" id="steps-bar">
+    <div class="step-item active" data-step="1">
+      <div class="step-circle">1<span class="step-label">Field</span></div>
+    </div>
+    <div class="step-line" id="line-1"></div>
+    <div class="step-item" data-step="2">
+      <div class="step-circle">2<span class="step-label">Skills</span></div>
+    </div>
+    <div class="step-line" id="line-2"></div>
+    <div class="step-item" data-step="3">
+      <div class="step-circle">3<span class="step-label">Goals</span></div>
+    </div>
+    <div class="step-line" id="line-3"></div>
+    <div class="step-item" data-step="4">
+      <div class="step-circle">4<span class="step-label">Lifestyle</span></div>
+    </div>
+    <div class="step-line" id="line-4"></div>
+    <div class="step-item" data-step="5">
+      <div class="step-circle">5<span class="step-label">Results</span></div>
+    </div>
+  </div>
+
+  <!-- FORM WRAPPER -->
+  <div class="form-wrapper" id="form-wrapper">
+
+    <!-- ── STEP 1: FIELD OF INTEREST ── -->
+    <div class="step-page active" id="page-1">
+      <div class="section-title">🌐 Which field excites you the most?</div>
+      <div class="section-sub">Choose one or more fields that genuinely interest you.</div>
+
+      <div class="option-grid lg" id="field-grid">
+        <div class="opt-card" data-val="tech">
+          <div class="opt-icon">💻</div>
+          <div class="opt-label">Technology & Software</div>
+        </div>
+        <div class="opt-card" data-val="design">
+          <div class="opt-icon">🎨</div>
+          <div class="opt-label">Design & Creativity</div>
+        </div>
+        <div class="opt-card" data-val="finance">
+          <div class="opt-icon">📈</div>
+          <div class="opt-label">Finance & Business</div>
+        </div>
+        <div class="opt-card" data-val="health">
+          <div class="opt-icon">🏥</div>
+          <div class="opt-label">Healthcare & Medicine</div>
+        </div>
+        <div class="opt-card" data-val="education">
+          <div class="opt-icon">📚</div>
+          <div class="opt-label">Education & Research</div>
+        </div>
+        <div class="opt-card" data-val="engineering">
+          <div class="opt-icon">⚙️</div>
+          <div class="opt-label">Engineering & Manufacturing</div>
+        </div>
+        <div class="opt-card" data-val="arts">
+          <div class="opt-icon">🎭</div>
+          <div class="opt-label">Arts & Entertainment</div>
+        </div>
+        <div class="opt-card" data-val="law">
+          <div class="opt-icon">⚖️</div>
+          <div class="opt-label">Law & Politics</div>
+        </div>
+        <div class="opt-card" data-val="science">
+          <div class="opt-icon">🔬</div>
+          <div class="opt-label">Science & Research</div>
+        </div>
+        <div class="opt-card" data-val="marketing">
+          <div class="opt-icon">📣</div>
+          <div class="opt-label">Marketing & Media</div>
+        </div>
+        <div class="opt-card" data-val="sports">
+          <div class="opt-icon">🏆</div>
+          <div class="opt-label">Sports & Fitness</div>
+        </div>
+        <div class="opt-card" data-val="environment">
+          <div class="opt-icon">🌱</div>
+          <div class="opt-label">Environment & Sustainability</div>
+        </div>
+        <div class="opt-card" data-val="social">
+          <div class="opt-icon">🤝</div>
+          <div class="opt-label">Social Work & NGO</div>
+        </div>
+        <div class="opt-card" data-val="hospitality">
+          <div class="opt-icon">🍽️</div>
+          <div class="opt-label">Hospitality & Tourism</div>
+        </div>
+        <div class="opt-card" data-val="security">
+          <div class="opt-icon">🛡️</div>
+          <div class="opt-label">Cybersecurity & Defence</div>
+        </div>
+        <div class="opt-card" data-val="space">
+          <div class="opt-icon">🚀</div>
+          <div class="opt-label">Aviation & Space</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="nextStep(1)">Next – Skills <span>→</span></button>
+      </div>
+    </div>
+
+    <!-- ── STEP 2: SKILLS & STRENGTHS ── -->
+    <div class="step-page" id="page-2">
+      <div class="section-title">🧠 What are your strengths?</div>
+      <div class="section-sub">Select all that apply — be honest with yourself!</div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">A</span> Natural Strengths</div>
+        <div class="pill-grid" id="strength-grid">
+          <div class="pill" data-val="analytical">Analytical Thinking</div>
+          <div class="pill" data-val="creative">Creative Problem-Solving</div>
+          <div class="pill" data-val="communication">Communication</div>
+          <div class="pill" data-val="leadership">Leadership</div>
+          <div class="pill" data-val="technical">Technical Skills</div>
+          <div class="pill" data-val="empathy">Empathy & People Skills</div>
+          <div class="pill" data-val="research">Research & Analysis</div>
+          <div class="pill" data-val="organisation">Organisation & Planning</div>
+          <div class="pill" data-val="negotiation">Negotiation & Persuasion</div>
+          <div class="pill" data-val="attention">Attention to Detail</div>
+          <div class="pill" data-val="multitasking">Multitasking</div>
+          <div class="pill" data-val="innovation">Innovation & Risk-Taking</div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">B</span> Current Education Level</div>
+        <div class="radio-row" id="edu-grid">
+          <div class="radio-btn" data-val="school">High School</div>
+          <div class="radio-btn" data-val="diploma">Diploma / ITI</div>
+          <div class="radio-btn" data-val="undergrad">Bachelor's Degree</div>
+          <div class="radio-btn" data-val="postgrad">Master's / MBA</div>
+          <div class="radio-btn" data-val="phd">PhD / Doctorate</div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">C</span> Years of Work Experience</div>
+        <div class="slider-wrap">
+          <div class="slider-labels"><span>0 (Fresher)</span><span>20+ Years</span></div>
+          <input type="range" id="exp-slider" min="0" max="20" value="0" step="1" oninput="updateSlider(this,'exp-val','years')" />
+          <div class="slider-val"><span id="exp-val">0</span> yrs</div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="prevStep(2)">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep(2)">Next – Goals →</button>
+      </div>
+    </div>
+
+    <!-- ── STEP 3: GOALS ── -->
+    <div class="step-page" id="page-3">
+      <div class="section-title">🎯 What are your career goals?</div>
+      <div class="section-sub">Tell us what success looks like for you.</div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">A</span> Primary Career Priority</div>
+        <div class="option-grid" id="priority-grid">
+          <div class="opt-card" data-val="salary">
+            <div class="opt-icon">💰</div>
+            <div class="opt-label">High Salary</div>
+          </div>
+          <div class="opt-card" data-val="passion">
+            <div class="opt-icon">❤️</div>
+            <div class="opt-label">Follow My Passion</div>
+          </div>
+          <div class="opt-card" data-val="impact">
+            <div class="opt-icon">🌍</div>
+            <div class="opt-label">Make a Difference</div>
+          </div>
+          <div class="opt-card" data-val="stability">
+            <div class="opt-icon">🏛️</div>
+            <div class="opt-label">Job Security</div>
+          </div>
+          <div class="opt-card" data-val="growth">
+            <div class="opt-icon">📊</div>
+            <div class="opt-label">Fast Growth</div>
+          </div>
+          <div class="opt-card" data-val="freedom">
+            <div class="opt-icon">🕊️</div>
+            <div class="opt-label">Freelance / Freedom</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">B</span> Desired Annual Income (₹ LPA)</div>
+        <div class="slider-wrap">
+          <div class="slider-labels"><span>₹3 LPA</span><span>₹1 Cr+</span></div>
+          <input type="range" id="income-slider" min="3" max="100" value="10" step="1" oninput="updateSlider(this,'income-val','LPA')" />
+          <div class="slider-val">₹<span id="income-val">10</span> LPA</div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">C</span> Where do you see yourself in 5 years?</div>
+        <textarea class="form-input" id="vision-input" rows="3" placeholder="e.g. I want to lead a startup in the AI space and build products that help millions..."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="prevStep(3)">← Back</button>
+        <button class="btn btn-primary" onclick="nextStep(3)">Next – Lifestyle →</button>
+      </div>
+    </div>
+
+    <!-- ── STEP 4: LIFESTYLE PREFERENCES ── -->
+    <div class="step-page" id="page-4">
+      <div class="section-title">🌟 Your Ideal Work Style</div>
+      <div class="section-sub">Help us match your lifestyle preferences too.</div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">A</span> Work Environment Preference</div>
+        <div class="radio-row" id="env-grid">
+          <div class="radio-btn" data-val="office">🏢 Office / On-site</div>
+          <div class="radio-btn" data-val="remote">🏠 Remote / WFH</div>
+          <div class="radio-btn" data-val="hybrid">🔄 Hybrid</div>
+          <div class="radio-btn" data-val="field">🌍 Field Work</div>
+          <div class="radio-btn" data-val="any">🤷 No Preference</div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">B</span> Preferred Team Size</div>
+        <div class="radio-row" id="team-grid">
+          <div class="radio-btn" data-val="solo">Solo / Independent</div>
+          <div class="radio-btn" data-val="small">Small Team (2–10)</div>
+          <div class="radio-btn" data-val="medium">Medium (10–50)</div>
+          <div class="radio-btn" data-val="large">Large Corp (50+)</div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">C</span> Willingness to Travel</div>
+        <div class="slider-wrap">
+          <div class="slider-labels"><span>Not at all</span><span>Constantly</span></div>
+          <input type="range" id="travel-slider" min="0" max="100" value="30" step="10" oninput="updateSlider(this,'travel-val','%')" />
+          <div class="slider-val"><span id="travel-val">30</span>% of time</div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">D</span> Risk Tolerance</div>
+        <div class="radio-row" id="risk-grid">
+          <div class="radio-btn" data-val="low">😌 Low – Stable job please</div>
+          <div class="radio-btn" data-val="medium">⚡ Medium – Some risk OK</div>
+          <div class="radio-btn" data-val="high">🔥 High – Love challenges</div>
+        </div>
+      </div>
+
+      <div class="q-block">
+        <div class="q-label"><span class="q-num">E</span> Anything else? (Optional)</div>
+        <textarea class="form-input" id="extra-input" rows="2" placeholder="Any specific roles, companies, or constraints you want considered..."></textarea>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="prevStep(4)">← Back</button>
+        <button class="btn btn-primary" onclick="submitForm()">🚀 Get My AI Career Matches</button>
+      </div>
+    </div>
+
+  </div><!-- /form-wrapper -->
+
+  <!-- LOADING SCREEN -->
+  <div id="loading-screen">
+    <div class="form-wrapper" style="text-align:center;padding:60px 40px">
+      <div class="loader"></div>
+      <div class="loading-text">AI is analysing your profile<span class="loading-dots"></span></div>
+      <div class="loading-sub" id="loading-msg">Matching fields of interest...</div>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="results-screen">
+    <div class="results-hero">
+      <h2>🎉 Your Career Matches Are Ready</h2>
+      <p>Based on your profile, here are the top career paths handpicked by our AI engine.</p>
+    </div>
+    <div class="career-cards" id="career-cards"></div>
+    <div class="restart-row">
+      <button class="btn-outline" onclick="restart()">🔄 Retake the Assessment</button>
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<footer>
+  <div>Made with ❤️ using CareerAI &nbsp;·&nbsp; Powered by Artificial Intelligence</div>
+</footer>
+
+<!-- ════════════════════ JAVASCRIPT ════════════════════ -->
+<script>
+  /* ─── STATE ────────────────────────────────────────────── */
+  const answers = {
+    fields: [], strengths: [], education: null, experience: 0,
+    priority: null, income: 10, vision: '',
+    environment: null, teamSize: null, travel: 30, risk: null, extra: ''
+  };
+  let currentStep = 1;
+
+  /* ─── SLIDER ───────────────────────────────────────────── */
+  function updateSlider(el, valId, suffix) {
+    document.getElementById(valId).textContent = el.value;
+    const pct = ((el.value - el.min) / (el.max - el.min)) * 100;
+    el.style.setProperty('--pct', pct + '%');
+    if (el.id === 'exp-slider') answers.experience = +el.value;
+    if (el.id === 'income-slider') answers.income = +el.value;
+    if (el.id === 'travel-slider') answers.travel = +el.value;
+  }
+
+  // init sliders
+  ['exp-slider','income-slider','travel-slider'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      const pct = ((el.value - el.min) / (el.max - el.min)) * 100;
+      el.style.setProperty('--pct', pct + '%');
+    }
+  });
+
+  /* ─── MULTI-SELECT CARDS ───────────────────────────────── */
+  function bindMultiSelect(gridId, arr) {
+    document.getElementById(gridId).querySelectorAll('[data-val]').forEach(el => {
+      el.addEventListener('click', () => {
+        el.classList.toggle('selected');
+        const v = el.dataset.val;
+        if (arr.includes(v)) arr.splice(arr.indexOf(v), 1);
+        else arr.push(v);
+      });
+    });
+  }
+  function bindSingleSelect(gridId, key) {
+    document.getElementById(gridId).querySelectorAll('[data-val]').forEach(el => {
+      el.addEventListener('click', () => {
+        document.getElementById(gridId).querySelectorAll('[data-val]').forEach(x => x.classList.remove('selected'));
+        el.classList.add('selected');
+        answers[key] = el.dataset.val;
+      });
+    });
+  }
+
+  bindMultiSelect('field-grid', answers.fields);
+  bindMultiSelect('strength-grid', answers.strengths);
+  bindSingleSelect('edu-grid', 'education');
+  bindSingleSelect('priority-grid', 'priority');
+  bindSingleSelect('env-grid', 'environment');
+  bindSingleSelect('team-grid', 'teamSize');
+  bindSingleSelect('risk-grid', 'risk');
+
+  /* ─── STEP NAVIGATION ──────────────────────────────────── */
+  function setStep(n) {
+    currentStep = n;
+    document.querySelectorAll('.step-page').forEach(p => p.classList.remove('active'));
+    const page = document.getElementById('page-' + n);
+    if (page) { page.classList.add('active'); }
+
+    document.querySelectorAll('.step-item').forEach((el, i) => {
+      const s = i + 1;
+      el.classList.remove('active', 'done');
+      if (s < n) el.classList.add('done');
+      else if (s === n) el.classList.add('active');
+    });
+    document.querySelectorAll('.step-line').forEach((el, i) => {
+      el.style.background = (i + 1 < n) ? 'var(--accent2)' : 'var(--border)';
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function nextStep(from) {
+    if (from === 1 && answers.fields.length === 0) { alert('Please select at least one field of interest!'); return; }
+    setStep(from + 1);
+  }
+  function prevStep(from) { setStep(from - 1); }
+
+  /* ─── SUBMIT ───────────────────────────────────────────── */
+  function submitForm() {
+    answers.vision = document.getElementById('vision-input').value;
+    answers.extra  = document.getElementById('extra-input').value;
+
+    document.getElementById('form-wrapper').style.display = 'none';
+    document.getElementById('steps-bar').style.display    = 'none';
+    document.getElementById('loading-screen').style.display = 'block';
+
+    const msgs = [
+      'Matching fields of interest...',
+      'Analysing your strengths & skills...',
+      'Cross-referencing market demand...',
+      'Calculating salary benchmarks...',
+      'Generating personalised career paths...'
+    ];
+    let i = 0;
+    const msgEl = document.getElementById('loading-msg');
+    const interval = setInterval(() => {
+      if (i < msgs.length) { msgEl.textContent = msgs[i++]; }
+    }, 800);
+
+    setTimeout(() => {
+      clearInterval(interval);
+      fetchRecommendations();
+    }, 4500);
+  }
+
+  /* ─── FETCH RECOMMENDATIONS ────────────────────────────── */
+  async function fetchRecommendations() {
+  try {
+    const response = await fetch('http://127.0.0.1:8000/recommend', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(answers)
+    });
+
+    if (!response.ok) throw new Error('Failed to fetch recommendations');
+
+    const data = await response.json();
+
+    // safety check
+    if (!data || !Array.isArray(data.careers)) {
+      console.error("Invalid response:", data);
+      alert("Backend error");
+      return;
+    }
+
+    const formatted = formatBackendData(data.careers);
+    showResults(formatted);
+
+  } catch (error) {
+    console.error(error);
+
+    document.getElementById('loading-screen').style.display = 'none';
+    document.getElementById('form-wrapper').style.display = 'block';
+    document.getElementById('steps-bar').style.display = 'flex';
+
+    alert('Error fetching recommendations. Please try again.');
+  }
+}
+
+  /* ─── SHOW RESULTS ─────────────────────────────────────── */
+  function showResults(careers) {
+    document.getElementById('loading-screen').style.display = 'none';
+    document.getElementById('results-screen').style.display = 'block';
+
+    const container = document.getElementById('career-cards');
+    container.innerHTML = '';
+
+    const rankEmojis = ['🥇','🥈','🥉','4','5'];
+    const rankCls    = ['rank-1','rank-2','rank-3','rank-4','rank-5'];
+
+    careers.forEach((c, i) => {
+      const card = document.createElement('div');
+      card.className = 'career-card';
+      card.style.animationDelay = (i * 0.12) + 's';
+      card.innerHTML = `
+        <div class="rank-badge ${rankCls[i]}">${rankEmojis[i]}</div>
+        <div class="card-top">
+          <div class="card-icon-wrap">${c.icon}</div>
+          <div class="card-title-wrap">
+            <div class="card-title">${c.title}</div>
+            <div class="card-match">${c.match}% Match</div>
+          </div>
+        </div>
+        <div class="card-desc">${c.desc}</div>
+        <div class="card-skills">${c.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div>
+        <div class="card-stats">
+          <div class="stat-box"><span class="stat-val">${c.salary}</span><div class="stat-key">Salary Range</div></div>
+          <div class="stat-box"><span class="stat-val">${c.growth}</span><div class="stat-key">Growth</div></div>
+          <div class="stat-box"><span class="stat-val">${c.demand}</span><div class="stat-key">Job Demand</div></div>
+        </div>
+        <div class="match-bar">
+          <div class="match-bar-label"><span>Profile Match</span><span>${c.match}%</span></div>
+          <div class="match-bar-track"><div class="match-bar-fill" style="width:0%" data-target="${c.match}"></div></div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+
+    // animate bars
+    setTimeout(() => {
+      document.querySelectorAll('.match-bar-fill').forEach(el => {
+        el.style.width = el.dataset.target + '%';
+      });
+    }, 300);
+
+    // mark step 5 done
+    document.querySelectorAll('.step-item').forEach((el, i) => {
+      el.classList.remove('active','done');
+      el.classList.add(i < 4 ? 'done' : 'active');
+    });
+    document.querySelectorAll('.step-line').forEach(el => el.style.background = 'var(--accent2)');
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ─── RESTART ──────────────────────────────────────────── */
+  function restart() {
+    // reset answers
+    answers.fields = []; answers.strengths = []; answers.education = null;
+    answers.experience = 0; answers.priority = null; answers.income = 10;
+    answers.vision = ''; answers.environment = null; answers.teamSize = null;
+    answers.travel = 30; answers.risk = null; answers.extra = '';
+
+    // reset UI
+    document.querySelectorAll('.opt-card, .pill, .radio-btn').forEach(el => el.classList.remove('selected'));
+    document.getElementById('exp-slider').value    = 0;
+    document.getElementById('income-slider').value = 10;
+    document.getElementById('travel-slider').value = 30;
+    ['exp-val','income-val','travel-val'].forEach((id,i)=>{
+      document.getElementById(id).textContent = [0,10,30][i];
+    });
+    ['exp-slider','income-slider','travel-slider'].forEach(id => {
+      const el = document.getElementById(id);
+      const pct = ((el.value - el.min) / (el.max - el.min)) * 100;
+      el.style.setProperty('--pct', pct + '%');
+    });
+    document.getElementById('vision-input').value = '';
+    document.getElementById('extra-input').value  = '';
+
+    document.getElementById('results-screen').style.display = 'none';
+    document.getElementById('form-wrapper').style.display   = 'block';
+    document.getElementById('steps-bar').style.display      = 'flex';
+    setStep(1);
+  }
+</script>
+</body>
+</html>
